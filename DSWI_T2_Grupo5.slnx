@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="DSWI_T2.Api/DSWI_T2.Api.csproj" />
   <Project Path="DSWI_T2.web/DSWI_T2.web.csproj" />
 </Solution>
