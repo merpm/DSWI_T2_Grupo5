@@ -38,4 +38,32 @@ public class CoursesController : ControllerBase
 
         return Ok(course);
     }
+
+    /*L. YUPA*/
+    // api/courses //
+    [HttpPost]
+    public async Task<ActionResult<CourseDto>> Create([FromBody] CreateCourseDto dto)
+    {
+        var created = await _courseService.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
+
+    // api/courses/{id} //
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<CourseDto>> Update(int id, [FromBody] UpdateCourseDto dto)
+    {
+        if (id <= 0)
+        {
+            return BadRequest(new { message = "El ID del curso debe ser mayor que cero." });
+        }
+
+        var updated = await _courseService.UpdateAsync(id, dto);
+        if (updated is null)
+        {
+            return NotFound(new { message = $"Curso con ID {id} no encontrado." });
+        }
+
+        return Ok(updated);
+    }
+
 }
