@@ -1,0 +1,87 @@
+@model IEnumerable<DSWI_T2.web.Models.Student>
+
+@{
+    ViewData["Title"] = "Estudiantes registrados";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Estudiantes registrados</h3>
+
+        <a asp-controller="Students"
+           asp-action="Create"
+           class="btn btn-primary">
+            Registrar estudiante
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Estudiante</th>
+                                <th>Fecha nacimiento</th>
+                                <th>Correo</th>
+                                <th>Cursos asignados</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var student in Model)
+                            {
+                                <tr>
+                                    <td>@student.Id</td>
+
+                                    <td>
+                                        <strong>@student.Name</strong>
+                                    </td>
+
+                                    <td>
+                                        @student.DateOfBirth.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>@student.Email</td>
+
+                                    <td>
+                                        @if (student.StudentCourses.Any())
+                                        {
+                                            @foreach (var studentCourse in student.StudentCourses)
+                                            {
+                                                <span class="badge bg-primary me-1 mb-1">
+                                                    @studentCourse.Course.Name
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Sin cursos asignados
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    Todavía no hay estudiantes registrados.
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,163 @@
+@model DSWI_T2.web.ViewModels.StudentCreateViewModel
+
+@{
+    ViewData["Title"] = "Registrar estudiante";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-plus"></i>
+                        Registro de estudiante
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger"
+                         role="alert"></div>
+
+                    <form asp-controller="Students"
+                          asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <h5 class="mb-3">Datos personales</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Name"
+                                   class="form-label">
+                                Nombre completo
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Ingrese el nombre completo" />
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DateOfBirth"
+                                   class="form-label">
+                                Fecha de nacimiento
+                            </label>
+
+                            <input asp-for="DateOfBirth"
+                                   type="date"
+                                   class="form-control" />
+
+                            <span asp-validation-for="DateOfBirth"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Email"
+                                   class="form-label">
+                                Correo electrónico
+                            </label>
+
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="ejemplo@correo.com" />
+
+                            <span asp-validation-for="Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <hr />
+
+                        <h5 class="mb-2">Asignación de cursos</h5>
+
+                        <p class="text-muted small">
+                            Seleccione uno o varios cursos para el estudiante.
+                        </p>
+
+                        @if (Model.Courses != null && Model.Courses.Any())
+                        {
+                            <div class="border rounded p-3 mb-3">
+
+                                @foreach (var course in Model.Courses)
+                                {
+                                    <div class="form-check mb-3">
+
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="SelectedCourseIds"
+                                               value="@course.Id"
+                                               id="course_@course.Id"
+                                               checked="@Model.SelectedCourseIds.Contains(course.Id)" />
+
+                                        <label class="form-check-label"
+                                               for="course_@course.Id">
+
+                                            <strong>@course.Name</strong>
+
+                                            <span class="text-muted">
+                                                - @course.Credit créditos
+                                            </span>
+
+                                            @if (!string.IsNullOrWhiteSpace(course.Description))
+                                            {
+                                                <br />
+                                                <small class="text-muted">
+                                                    @course.Description
+                                                </small>
+                                            }
+                                        </label>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">
+                                No hay cursos disponibles registrados.
+                            </div>
+                        }
+
+                        <span asp-validation-for="SelectedCourseIds"
+                              class="text-danger"></span>
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    disabled="@(Model.Courses == null || !Model.Courses.Any())">
+                                <i class="bi bi-save"></i>
+                                Registrar estudiante
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

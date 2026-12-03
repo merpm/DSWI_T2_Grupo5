@@ -1,10 +1,10 @@
 using DSWI_T2.web.Models;
 
-namespace DSWI_T2.Web.Interfaces
+namespace DSWI_T2.web.Interfaces;
+
+public interface IStudentService
 {
-    public interface IStudentService
-    {
-        Task<Student> RegistrarEstudianteAsync(
-            Student student, List<int> courseIds);
-    }
+    Task RegistrarEstudianteConCursosAsync(
+        Student student,
+        List<int> courseIds);
 }

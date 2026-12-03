@@ -1,42 +1,51 @@
 
 using DSWI_T2.web.Data;
+using DSWI_T2.web.Interfaces;
 using DSWI_T2.web.Services;
-using DSWI_T2.Web.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Registrar MVC
+// 1. Registrar MVC.
 builder.Services.AddControllersWithViews();
 
-// Configurar conexión a SQL Server
+// 2. Configurar conexión a SQL Server.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
 
-// Registrar servicios mediante inyección de dependencias
+// 3. Registrar servicios mediante inyección de dependencias.
 builder.Services.AddScoped<IStudentService, StudentService>();
 
 var app = builder.Build();
 
-// Configurar pipeline HTTP
-if (!app.Environment.IsDevelopment())
+// 4. Configurar el pipeline HTTP.
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
+// Archivos estáticos de wwwroot.
+app.UseStaticFiles();
+
 app.UseRouting();
+
 app.UseAuthorization();
 
-app.MapStaticAssets();
-
+// 5. Configurar ruta MVC.
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
 
+// 6. Iniciar aplicación.
 app.Run();

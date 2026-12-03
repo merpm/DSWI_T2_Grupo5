@@ -1,55 +1,72 @@
+
 using DSWI_T2.web.Data;
+using DSWI_T2.web.Interfaces;
 using DSWI_T2.web.Models;
-using DSWI_T2.Web.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
-namespace DSWI_T2.web.Services
+namespace DSWI_T2.web.Services;
+
+public class StudentService : IStudentService
 {
-    public class StudentService : IStudentService
-    {
-        private readonly AppDbContext _context;
+    private readonly AppDbContext _context;
 
-        public StudentService(AppDbContext context)
+    public StudentService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task RegistrarEstudianteConCursosAsync(
+        Student student,
+        List<int> courseIds)
+    {
+        var selectedIds = courseIds.Distinct().ToList();
+
+        if (selectedIds.Count == 0)
         {
-            _context = context;
+            throw new InvalidOperationException(
+                "Debe seleccionar al menos un curso.");
         }
 
-        public async Task<Student> RegistrarEstudianteAsync(
-            Student student, List<int> courseIds)
+        var existingCourseIds = await _context.Courses
+            .Where(c => selectedIds.Contains(c.Id))
+            .Select(c => c.Id)
+            .ToListAsync();
+
+        if (existingCourseIds.Count != selectedIds.Count)
         {
-            using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            throw new InvalidOperationException(
+                "Uno o más cursos seleccionados no existen.");
+        }
 
-            try
-            {
-                // Registrar estudiante
-                await _context.Students.AddAsync(student);
-                await _context.SaveChangesAsync();
+        // Iniciar transaccion.
+        using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
-                // Registrar los cursos seleccionados
-                foreach (int courseId in courseIds)
+        try
+        {
+            // 1. Insertar estudiante.
+            await _context.Students.AddAsync(student);
+            await _context.SaveChangesAsync();
+
+            // 2. Insertar las relaciones con los cursos.
+            var studentCourses = selectedIds.Select(courseId =>
+                new StudentCourse
                 {
-                    var studentCourse = new StudentCourse
-                    {
-                        StudentId = student.Id,
-                        CourseId = courseId
-                    };
+                    StudentId = student.Id,
+                    CourseId = courseId
+                });
 
-                    await _context.StudentCourses.AddAsync(studentCourse);
-                }
+            await _context.StudentCourses.AddRangeAsync(studentCourses);
+            await _context.SaveChangesAsync();
 
-                await _context.SaveChangesAsync();
-
-                // Confirmar las operaciones
-                await transaction.CommitAsync();
-
-                return student;
-            }
-            catch
-            {
-                // Revertir las operaciones si ocurre un error
-                await transaction.RollbackAsync();
-                throw;
-            }
+            // Confirmar ambas inserciones.
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            // Revertir ambas inserciones si ocurre un error.
+            await transaction.RollbackAsync();
+            throw;
         }
     }
 }

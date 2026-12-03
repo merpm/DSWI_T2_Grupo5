@@ -8,7 +8,7 @@ namespace DSWI_T2.web.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Create", "Students");
         }
 
         public IActionResult Privacy()
