@@ -1,24 +1,56 @@
+
 using DSWI_T2.web.Data;
+using DSWI_T2.web.Interfaces;
 using DSWI_T2.web.Models;
-using DSWI_T2.Web.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
-namespace DSWI_T2.web.Services
+namespace DSWI_T2.web.Services;
+
+public class StudentService : IStudentService
 {
-    public class StudentService : IStudentService
+    private readonly AppDbContext _context;
+
+    public StudentService(AppDbContext context)
     {
-        private readonly AppDbContext _context;
+        _context = context;
+    }
 
-        public StudentService(AppDbContext context)
+    public async Task RegistrarEstudianteConCursosAsync(
+        Student student,
+        List<int> courseIds)
+    {
+        var selectedIds = courseIds.Distinct().ToList();
+
+        if (selectedIds.Count == 0)
         {
-            _context = context;
+            throw new InvalidOperationException(
+                "Debe seleccionar al menos un curso.");
         }
 
-        public async Task<Student> RegistrarEstudianteAsync(Student student)
-        {
-            await _context.Students.AddAsync(student);
-            await _context.SaveChangesAsync();
+        var existingCourseIds = await _context.Courses
+            .Where(c => selectedIds.Contains(c.Id))
+            .Select(c => c.Id)
+            .ToListAsync();
 
-            return student;
+        if (existingCourseIds.Count != selectedIds.Count)
+        {
+            throw new InvalidOperationException(
+                "Uno o más cursos seleccionados no existen.");
         }
+
+        // 1. Insertar estudiante.
+        await _context.Students.AddAsync(student);
+        await _context.SaveChangesAsync();
+
+        // 2. Insertar las relaciones con los cursos.
+        var studentCourses = selectedIds.Select(courseId =>
+            new StudentCourse
+            {
+                StudentId = student.Id,
+                CourseId = courseId
+            });
+
+        await _context.StudentCourses.AddRangeAsync(studentCourses);
+        await _context.SaveChangesAsync();
     }
 }
