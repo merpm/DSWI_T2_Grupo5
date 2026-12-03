@@ -27,5 +27,29 @@ namespace DSWI_T2.Api.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
+
+        /*L. YUPA*/
+        public async Task<Course> AddAsync(Course course)
+        {
+            await _context.Courses.AddAsync(course);
+            await _context.SaveChangesAsync();
+            return course;
+        }
+
+        public async Task<Course?> UpdateAsync(int id, Course course)
+        {
+            var existingCourse = await _context.Courses.FirstOrDefaultAsync(c => c.Id == id);
+            if (existingCourse is null)
+            {
+                return null;
+            }
+
+            existingCourse.Name = course.Name;
+            existingCourse.Credit = course.Credit;
+            existingCourse.Description = course.Description;
+
+            await _context.SaveChangesAsync();
+            return existingCourse;
+        }
     }
 }

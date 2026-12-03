@@ -37,5 +37,39 @@ namespace DSWI_T2.Api.Services
             Credit = course.Credit,
             Description = course.Description
         };
+
+
+        /*L. YUPA*/
+        public async Task<CourseDto> CreateAsync(CreateCourseDto dto)
+        {
+            var course = new Course
+            {
+                Name = dto.Name.Trim(),
+                Credit = dto.Credit,
+                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim()
+            };
+
+            var created = await _courseRepository.AddAsync(course);
+            return MapToDto(created);
+        }
+
+        public async Task<CourseDto?> UpdateAsync(int id, UpdateCourseDto dto)
+        {
+            if (id <= 0)
+            {
+                return null;
+            }
+
+            var courseToUpdate = new Course
+            {
+                Name = dto.Name.Trim(),
+                Credit = dto.Credit,
+                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim()
+            };
+
+            var updated = await _courseRepository.UpdateAsync(id, courseToUpdate);
+            return updated is null ? null : MapToDto(updated);
+        }
+
     }
 }
