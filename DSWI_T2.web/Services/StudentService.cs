@@ -13,12 +13,43 @@ namespace DSWI_T2.web.Services
             _context = context;
         }
 
-        public async Task<Student> RegistrarEstudianteAsync(Student student)
+        public async Task<Student> RegistrarEstudianteAsync(
+            Student student, List<int> courseIds)
         {
-            await _context.Students.AddAsync(student);
-            await _context.SaveChangesAsync();
+            using var transaction =
+                await _context.Database.BeginTransactionAsync();
 
-            return student;
+            try
+            {
+                // Registrar estudiante
+                await _context.Students.AddAsync(student);
+                await _context.SaveChangesAsync();
+
+                // Registrar los cursos seleccionados
+                foreach (int courseId in courseIds)
+                {
+                    var studentCourse = new StudentCourse
+                    {
+                        StudentId = student.Id,
+                        CourseId = courseId
+                    };
+
+                    await _context.StudentCourses.AddAsync(studentCourse);
+                }
+
+                await _context.SaveChangesAsync();
+
+                // Confirmar las operaciones
+                await transaction.CommitAsync();
+
+                return student;
+            }
+            catch
+            {
+                // Revertir las operaciones si ocurre un error
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
     }
 }

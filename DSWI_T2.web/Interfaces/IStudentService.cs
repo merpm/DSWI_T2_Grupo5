@@ -4,6 +4,7 @@ namespace DSWI_T2.Web.Interfaces
 {
     public interface IStudentService
     {
-        Task<Student> RegistrarEstudianteAsync(Student student);
+        Task<Student> RegistrarEstudianteAsync(
+            Student student, List<int> courseIds);
     }
 }
